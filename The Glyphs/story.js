@@ -13,10 +13,11 @@
 // note  - Allows you to type text without specifying the speaker. To be used with "await".
 // mute  - Force hide currently visible character and message. For a short pause can be used with "await".
 // sleep - Explicitly pauses the execution flow, gets time in milliseconds. To be used with "await".
+// getOnReject - Returns a subscription (callback) to the current scene's cancellation. Use it inside your own async functions.
 // save  - Saves the current game state immediately. Only use if you know what you're doing.
 // log   - Alias for console.log that will be silent when not in development mode, and also unwraps $ for cleaner view.
 // ext   - An object with your custom data, as given at the initialization step.
-export default ({ $, _, write, erase, when, call, note, mute, sleep, save, log, ext: { showScreen, playMiniGame } }) => ({
+export default ({ $, _, write, erase, when, call, note, mute, sleep, getOnReject, save, log, ext: { showScreen, playMiniGame } }) => ({
 
   // An example of the most basic scene, completely invisible for a player.
   // It does nothing except redirecting the player to another scene named 'road'.
@@ -488,7 +489,8 @@ export default ({ $, _, write, erase, when, call, note, mute, sleep, save, log, 
 
       // Embedding a minigame. Yes, it's that simple.
       // You can give control to any other function and continue with the result.
-      const leaves_caught = await playMiniGame()
+      // The cancellation hook allows a minigame to be stopped if the scene is forcibly ended (not used here).
+      const leaves_caught = await playMiniGame(getOnReject())
 
       log('🍂 Your result:', leaves_caught)
 

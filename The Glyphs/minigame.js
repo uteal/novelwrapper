@@ -1,8 +1,11 @@
 /*
   A minigame about catching falling leaves.
+  Accepts a cancellation hook (see the engine's "getOnReject") so the minigame
+  stops as soon as its scene ends. The hook calls the registered handler with
+  the engine's own abort reason, which is forwarded to "reject" as is.
 */
 
-export default () => {
+export default (onReject) => {
 
   const container = document.createElement('div');
   const w = 600, h = 600;
@@ -90,20 +93,42 @@ export default () => {
     }, 1500);
   };
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let offReject = null;
+    const finish = (reason, failed) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      offReject?.();
+      endGame();
+      if (failed) {
+        reject(reason);
+      } else {
+        resolve(leaves_caught);
+      }
+    };
+    // The scene reports its cancellation through this hook, so the game does
+    // not need to know anything about AbortSignal or the abort reason.
+    offReject = onReject((reason) => finish(reason, true));
     const startTime = Date.now();
     const addNextLeaf = () => {
+      if (settled) {
+        return;
+      }
       if (leaves_caught >= 15) {
-        endGame();
-        resolve(leaves_caught);
+        finish();
       } else {
         setTimeout(() => {
+          if (settled) {
+            return;
+          }
           if (Date.now() - startTime < 10_000) {
             new Leaf();
             addNextLeaf();
           } else {
-            endGame();
-            resolve(leaves_caught);
+            finish();
           }
         }, Math.random() * 100 + 400);
       }
