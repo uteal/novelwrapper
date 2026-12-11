@@ -3,8 +3,9 @@
 */
 
 .novel-page {
-  font: 20px Courier;
+  font: clamp(15px, 1.6vw, 20px) Courier;
   font-weight: 700;
+  padding: clamp(16px, 3vw, 40px);
 }
 
 .novel-passage-cursive {
@@ -12,22 +13,23 @@
 }
 
 .novel-character {
-  width: 384px;
-  height: 384px;
+  width: var(--char-size, 384px);
+  height: var(--char-size, 384px);
 }
 
 .novel-textbox {
-  font: 28px NovelFont;
+  font: clamp(16px, 2.2vw, 28px) NovelFont;
+  min-height: clamp(110px, 18vh, 180px);
 }
 
 .novel-label {
-  font: 20px NovelFont;
-  height: 24px;
+  font: clamp(13px, 1.6vw, 20px) NovelFont;
+  height: clamp(18px, 2.4vw, 24px);
   padding: 4px 0 6px;
 }
 
 .novel-messages {
-  max-width: 620px;
+  max-width: min(620px, 100%);
 }
 
 .novel-message-smiling {
@@ -38,8 +40,14 @@
   color: pink;
 }
 
+.novel-select {
+  min-width: min(300px, 88vw);
+  max-width: min(800px, 92vw);
+}
+
 .novel-select-option {
-  font: 24px NovelFont;
+  font: clamp(15px, 1.9vw, 24px) NovelFont;
+  padding: clamp(12px, 1.6vw, 20px) clamp(16px, 3vw, 40px);
 }
 
 .novel-label-of-Raven {
@@ -77,23 +85,32 @@ body {
 #container {
   position: absolute;
   inset: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
 #game {
+  --char-size: clamp(96px, 30vw, 384px);
   position: relative;
-  background-color: #777;
-  min-width: 1280px;
-  min-height: 800px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #111;
 }
 
+/*
+  The stage is a fixed 1280×800 canvas scaled as a whole. Because backgrounds
+  and clickable areas share the same transform, their relative positions never
+  diverge. The canvas is letterboxed (contain): whatever does not fit is hidden.
+*/
 .screen {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 800px;
+  transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+  transform-origin: center;
+  background-size: 100% 100%;
   transition: opacity 1s ease;
-  background-size: contain;
 }
 
 .hidden {
@@ -146,6 +163,27 @@ body {
 .novel-watched-clicked::after,
 .novel-watched-clicked-other::after {
   opacity: 0;
+}
+
+/*
+  Adaptive novel UI
+*/
+
+/* Reserve the character's side so the dialogue never runs under the portrait. */
+@media (max-width: 1200px) {
+  .novel-textbox-left {
+    padding-left: calc(var(--char-size, 384px) + 24px);
+  }
+
+  .novel-textbox-right {
+    padding-right: calc(var(--char-size, 384px) + 24px);
+  }
+}
+
+@media (max-width: 700px) {
+  .novel-page {
+    inset: 8% 6% 34%;
+  }
 }
 
 /*

@@ -7,6 +7,26 @@ import myStory from './story.js';
 // A minigame about catching falling leaves.
 import playMiniGame from './minigame.js';
 
+// The screens are a fixed 1280×800 stage scaled as a whole, so the background
+// images and the clickable areas keep their relative positions on any screen.
+// The novel UI is not scaled; it adapts on its own (see style.css).
+const stage = document.getElementById('game');
+
+function fitStage() {
+  if (!stage.clientWidth || !stage.clientHeight) {
+    return;
+  }
+  const scale = Math.min(stage.clientWidth / 1280, stage.clientHeight / 800);
+  stage.style.setProperty('--stage-scale', scale);
+}
+
+fitStage();
+if (typeof ResizeObserver === 'function') {
+  new ResizeObserver(fitStage).observe(stage);
+} else {
+  window.addEventListener('resize', fitStage);
+}
+
 // Makes a new novel from the scenes given. Returns a (promised) handle with a set of useful methods.
 const novel = await createNovel(
 
